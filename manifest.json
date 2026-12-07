@@ -1,0 +1,17 @@
+{
+  "id": "venmo",
+  "name": "Venmo",
+  "author": "Weblutions",
+  "version": "1.0.0",
+  "min_faxstore_version": "3.4.0",
+  "backend": [
+    "venmo.js"
+  ],
+  "css": [],
+  "ejs": [
+    "venmo-pay.ejs",
+    "venmo-settings.ejs"
+  ],
+  "js": [],
+  "npm": []
+}

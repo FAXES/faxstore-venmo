@@ -1,0 +1,80 @@
+<%- include('../staff/__header', {title: 'Venmo'}) %>
+<% const s = venmo.status, cur = settings.currency || '$', ready = s.paypal && s.keys && s.currency === 'USD';
+const checks = [
+    {ok: s.paypal, label: 'PayPal is turned on', help: s.paypal ? 'PayPal is offered at checkout.' : 'PayPal turns on when you add your PayPal client ID in Payment Settings.'},
+    {ok: s.keys, label: 'PayPal keys are added', help: s.keys ? 'Venmo uses the PayPal client ID and secret you already have.' : 'Add your PayPal client ID and secret in Payment Settings.'},
+    {ok: s.currency === 'USD', label: 'Store charges in USD', help: s.currency === 'USD' ? 'Venmo only takes US dollars.' : `Your store charges in ${s.currency || 'another currency'}. Venmo only takes US dollars.`}
+]; %>
+<style>
+    .fsp { --fsp-border: var(--staffBorder, #3f4042); --fsp-muted: var(--staffGray, #b3b1b2); --fsp-panel: var(--navbg, #25272d); --fsp-accent: var(--brightBlue, #00a6ff); }
+    .fsp-head { margin: 0.5rem 0 1rem; }
+    .fsp-head h2 { margin: 0; }
+    .fsp-intro { color: var(--fsp-muted); margin: 0.3rem 0 0; max-width: 48rem; }
+    .fsp-banner { padding: 0.75rem 1rem; border-radius: 0.6rem; margin-bottom: 1rem; border: 1px solid var(--orangeHover, #d17021); background: rgba(209, 112, 33, 0.12); }
+    .fsp-banner p { margin: 0; }
+    .fsp-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 0.8rem; margin-bottom: 1rem; }
+    .fsp-tile { background: var(--fsp-panel); border: 1px solid var(--fsp-border); border-radius: 0.8rem; padding: 0.9rem 1rem; min-width: 0; }
+    .fsp-tile h5 { margin: 0; color: var(--fsp-muted); font-weight: 500; font-size: 0.82rem; }
+    .fsp-tile strong { display: block; font-size: 1.6rem; line-height: 1.2; margin: 0.25rem 0 0.15rem; }
+    .fsp-tile small { color: var(--fsp-muted); font-size: 0.78rem; }
+    .fsp-tile-good { border-color: rgba(68, 209, 33, 0.45); background: rgba(68, 209, 33, 0.07); }
+    .fsp-tile-bad { border-color: rgba(209, 112, 33, 0.55); background: rgba(209, 112, 33, 0.08); }
+    .fsp-card { background: var(--fsp-panel); border: 1px solid var(--fsp-border); border-radius: 0.8rem; padding: 1.1rem 1.25rem; margin-bottom: 1rem; }
+    .fsp-card-head h3 { margin: 0; font-size: 1.05rem; }
+    .fsp-card-head p { margin: 0.2rem 0 0; color: var(--fsp-muted); font-size: 0.85rem; }
+    .fsp-checks { list-style: none; margin: 0.4rem 0 0; padding: 0; }
+    .fsp-checks li { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.75rem 0; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+    .fsp-checks li:first-child { border-top: 0; }
+    .fsp-checks .svg-inline--fa, .fsp-checks i { margin-top: 0.15rem; font-size: 1.05rem; }
+    .fsp-ok { color: var(--greenHover, #44d121); }
+    .fsp-no { color: #ff6b5c; }
+    .fsp-note { margin: 0.6rem 0 0; padding-top: 0.75rem; border-top: 1px solid rgba(255, 255, 255, 0.06); color: var(--fsp-muted); font-size: 0.8rem; }
+    .fsp-field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 0.4rem 1.5rem; align-items: center; padding: 0.85rem 0; margin-top: 0.4rem; }
+    .fsp-field label, .fsp-label { display: block; font-weight: 600; font-size: 0.92rem; margin: 0; }
+    .fsp-help { margin: 0.15rem 0 0; color: var(--fsp-muted); font-size: 0.8rem; line-height: 1.4; }
+    .fsp input[type="text"] { margin: 0; width: 100%; }
+    .fsp-savebar { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; padding: 0.75rem 1rem; background: var(--fsp-panel); border: 1px solid var(--fsp-border); border-radius: 0.8rem; }
+    .fsp-savebar span { color: var(--fsp-muted); font-size: 0.85rem; margin-right: auto; }
+    .fsp-savebar .buttonSmall { margin: 0; width: auto; }
+    @media (max-width: 900px) { .fsp-field { grid-template-columns: 1fr; } }
+</style>
+
+<div class="fsp">
+    <div class="fsp-head">
+        <h2>Venmo</h2>
+        <p class="fsp-intro">Let US customers pay with Venmo. Payments go through your PayPal business account and show up in PayPal with your other sales.</p>
+    </div>
+
+    <div class="fsp-tiles">
+        <div class="fsp-tile <%= ready ? 'fsp-tile-good' : 'fsp-tile-bad' %>"><h5>Status</h5><strong><%= ready ? 'Ready' : 'Not showing' %></strong><small><%= !ready ? 'See what it needs below' : venmo.sandbox ? 'Sandbox, test payments only' : 'Taking real payments' %></small></div>
+        <div class="fsp-tile"><h5>Payments</h5><strong><%= venmo.month.count %></strong><small>In the last 30 days</small></div>
+        <div class="fsp-tile"><h5>Taken</h5><strong><%= cur %><%= Number(venmo.month.total).toFixed(2) %></strong><small>In the last 30 days</small></div>
+        <div class="fsp-tile"><h5>PayPal fees</h5><strong><%= cur %><%= Number(venmo.month.fees).toFixed(2) %></strong><small>In the last 30 days</small></div>
+    </div>
+
+    <% if(!ready) { %>
+        <div class="fsp-banner"><p><i class="fa-solid fa-triangle-exclamation"></i> Venmo isn't showing at checkout yet. Fix the items below in <a href="/staff/settings">Settings &gt; Payment Settings</a>, then restart FaxStore.</p></div>
+    <% } %>
+
+    <section class="fsp-card">
+        <header class="fsp-card-head"><h3>What Venmo needs</h3><p>Venmo shows at checkout once all of these are ticked.</p></header>
+        <ul class="fsp-checks">
+            <% checks.forEach(function(c) { %>
+                <li><i class="fa-solid <%= c.ok ? 'fa-circle-check fsp-ok' : 'fa-circle-xmark fsp-no' %>"></i><div><span class="fsp-label"><%= c.label %></span><p class="fsp-help"><%= c.help %></p></div></li>
+            <% }); %>
+        </ul>
+        <p class="fsp-note">PayPal also has to offer Venmo on your account, which needs a US business account. If everything is ticked and US customers still don't see Venmo, check your PayPal account.</p>
+    </section>
+
+    <form method="post" action="/backend/venmo/settings" autocomplete="off">
+        <section class="fsp-card">
+            <header class="fsp-card-head"><h3>Checkout</h3><p>What customers see when they pick Venmo.</p></header>
+            <div class="fsp-field">
+                <div><label for="fsp-label">Button label</label><p class="fsp-help">The text on the checkout button.</p></div>
+                <input type="text" id="fsp-label" name="label" value="<%= venmo.config.label %>" maxlength="60">
+            </div>
+        </section>
+        <div class="fsp-savebar"><span>Only the store owner can see these settings.</span><button type="submit" class="buttonSmall buttonGreen"><i class="fa-solid fa-check"></i> Save settings</button></div>
+    </form>
+</div>
+<%- include('../staff/__footer') %>
